@@ -91,56 +91,29 @@
          VIEW 1: CHẾ ĐỘ HỌC SINH (STUDENT PORTAL)
          ========================================================= -->
     <section id="view-student" class="space-y-6">
-      <!-- Student Auth & Profile Banner -->
-      <div class="bg-gradient-to-r from-navy-900 via-navy-800 to-blue-900 rounded-2xl p-6 text-white shadow-md flex flex-col xl:flex-row xl:items-center justify-between gap-5">
-        <div class="space-y-1.5">
+      <!-- Student Identity Banner -->
+      <div class="bg-gradient-to-r from-navy-900 via-navy-800 to-blue-900 rounded-2xl p-6 text-white shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div class="space-y-1">
           <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-sky-500/20 text-sky-300 px-3 py-1 rounded-full">
-            <i class="fa-solid fa-shield-halved"></i> Xác thực học sinh • Tự động lọc bài theo lớp
+            <i class="fa-solid fa-sparkles"></i> Không gian tự học tương tác
           </span>
           <h1 class="text-2xl sm:text-3xl font-extrabold">Thư viện Học liệu số SCORM</h1>
-          <p id="student-auth-subtitle" class="text-sm text-slate-300">Đăng nhập bằng <strong>Mã học sinh</strong> và <strong>Mật khẩu</strong> để mở khóa bài giảng của lớp em và lưu điểm tự động.</p>
+          <p class="text-sm text-slate-300">Nhập Họ tên và Lớp để hệ thống tự động ghi nhận điểm số và tiến độ học tập của em.</p>
         </div>
 
-        <!-- Login Form (when logged out) -->
-        <div id="student-login-box" class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 flex flex-col sm:flex-row flex-wrap gap-3 items-stretch sm:items-end">
+        <!-- Quick Identity Form -->
+        <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
           <div>
-            <label class="block text-xs text-sky-200 font-semibold mb-1">Mã học sinh</label>
-            <input id="student-code-input" type="text" placeholder="VD: HS11A1_01" class="w-full sm:w-40 px-3 py-2 rounded-xl bg-white text-slate-900 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-sky-400" />
+            <label class="block text-xs text-sky-200 font-semibold mb-1">Họ và tên học sinh</label>
+            <input id="student-name-input" type="text" placeholder="VD: Nguyễn Văn An" class="w-full sm:w-52 px-3 py-2 rounded-xl bg-white text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-400" />
           </div>
           <div>
-            <label class="block text-xs text-sky-200 font-semibold mb-1">Mật khẩu</label>
-            <input id="student-password-input" type="password" placeholder="Nhập mật khẩu" onkeydown="if(event.key==='Enter') loginStudent()" class="w-full sm:w-40 px-3 py-2 rounded-xl bg-white text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-400" />
+            <label class="block text-xs text-sky-200 font-semibold mb-1">Lớp</label>
+            <input id="student-class-input" type="text" placeholder="VD: 11A1" class="w-full sm:w-28 px-3 py-2 rounded-xl bg-white text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-400" />
           </div>
-          <div>
-            <label class="block text-xs text-sky-200 font-semibold mb-1">Năm học</label>
-            <input id="student-year-input" type="text" value="2026-2027" class="w-full sm:w-28 px-3 py-2 rounded-xl bg-white text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-400" />
-          </div>
-          <button onclick="loginStudent()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-900 font-bold text-sm transition shadow-sm whitespace-nowrap">
-            <i class="fa-solid fa-right-to-bracket mr-1"></i> Đăng nhập
+          <button onclick="saveStudentProfile()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-900 font-bold text-sm transition shadow-sm whitespace-nowrap">
+            <i class="fa-solid fa-check mr-1"></i> Lưu thông tin
           </button>
-        </div>
-
-        <!-- Logged-in Student Card -->
-        <div id="student-session-box" class="hidden bg-white/10 backdrop-blur-md border border-emerald-400/40 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
-          <div class="space-y-0.5">
-            <div class="text-xs text-emerald-300 font-bold uppercase tracking-wide">Đã đăng nhập học sinh</div>
-            <div class="text-base font-extrabold text-white">
-              <span id="session-student-name">—</span>
-              <span id="session-student-code" class="text-xs font-semibold text-sky-200 ml-1"></span>
-            </div>
-            <div class="text-xs text-slate-200">
-              Lớp: <strong id="session-student-class" class="text-amber-300">—</strong> •
-              Năm học: <strong id="session-student-year">—</strong>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button onclick="openChangePasswordModal(false)" class="px-3 py-2 rounded-xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-300/40 text-white font-semibold text-xs transition">
-              <i class="fa-solid fa-key mr-1"></i> Đổi mật khẩu
-            </button>
-            <button onclick="logoutStudent()" class="px-3 py-2 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 border border-rose-300/40 text-rose-100 font-semibold text-xs transition">
-              <i class="fa-solid fa-right-from-bracket mr-1"></i> Đăng xuất
-            </button>
-          </div>
         </div>
       </div>
 
@@ -150,11 +123,7 @@
           <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
           <input id="student-search" oninput="renderStudentCourses()" type="text" placeholder="Tìm kiếm tên bài giảng, chủ đề..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
-        <div class="flex flex-wrap gap-3 items-center">
-          <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-blue-50 text-blue-800 border border-blue-200 text-xs font-bold cursor-pointer select-none">
-            <input id="filter-my-class-only" type="checkbox" checked onchange="renderStudentCourses()" class="rounded text-blue-600 focus:ring-blue-500" />
-            <span>Chỉ hiện bài của lớp em</span>
-          </label>
+        <div class="flex flex-wrap gap-3">
           <select id="filter-grade" onchange="renderStudentCourses()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
             <option value="">Tất cả khối lớp</option>
             <option value="10">Khối 10</option>
@@ -186,51 +155,18 @@
          VIEW 2: CHẾ ĐỘ GIÁO VIÊN (TEACHER DASHBOARD)
          ========================================================= -->
     <section id="view-teacher" class="hidden space-y-6">
-      <!-- Teacher / Admin Sub-navigation -->
+      <!-- Teacher Sub-navigation -->
       <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
-          <h1 class="text-2xl font-extrabold text-slate-900">Bảng điều khiển Giáo viên & Quản trị</h1>
-          <p class="text-sm text-slate-500">Đăng nhập bằng <strong>Mã nhân sự (ma_nhan_su)</strong> để tải bài giảng. Giáo viên chỉ xóa được bài của mình; vai trò <strong>Quản trị (admin)</strong> xóa được toàn bộ.</p>
+          <h1 class="text-2xl font-extrabold text-slate-900">Bảng điều khiển Giáo viên</h1>
+          <p class="text-sm text-slate-500">Tải lên gói SCORM 1.2 (.zip) hoặc bài giảng HTML5 tương tác và theo dõi điểm số học sinh.</p>
         </div>
-        <div class="flex flex-wrap gap-2 bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm">
+        <div class="flex gap-2 bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm">
           <button id="t-tab-upload" onclick="switchTeacherTab('upload')" class="px-4 py-2 rounded-lg text-sm font-bold bg-blue-600 text-white transition">
             <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Tải lên & Quản lý
           </button>
-          <button id="t-tab-students" onclick="switchTeacherTab('students')" class="px-4 py-2 rounded-lg text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
-            <i class="fa-solid fa-users-gear mr-1.5"></i> Danh sách học sinh
-          </button>
           <button id="t-tab-grades" onclick="switchTeacherTab('grades')" class="px-4 py-2 rounded-lg text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
             <i class="fa-solid fa-chart-column mr-1.5"></i> Bảng điểm học sinh
-          </button>
-        </div>
-      </div>
-
-      <!-- Staff (Teacher / Admin) Login Banner -->
-      <div id="staff-auth-banner" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div id="staff-login-form" class="flex flex-wrap items-end gap-3 w-full">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Mã nhân sự (ma_nhan_su) <span class="text-rose-500">*</span></label>
-            <input id="staff-code-input" type="text" placeholder="VD: GV001 hoặc ADMIN01" class="w-44 px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Mật khẩu <span class="text-rose-500">*</span></label>
-            <input id="staff-password-input" type="password" placeholder="Nhập mật khẩu" onkeydown="if(event.key==='Enter') loginStaff()" class="w-44 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-          <button onclick="loginStaff()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition flex items-center gap-1.5">
-            <i class="fa-solid fa-right-to-bracket"></i> Đăng nhập nhân sự
-          </button>
-          <span class="text-xs text-slate-500 py-2">Cần đăng nhập <code>ma_nhan_su</code> để đăng bài hoặc xóa học liệu.</span>
-        </div>
-
-        <div id="staff-session-card" class="hidden flex-wrap items-center justify-between gap-4 w-full">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <span id="staff-role-badge" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-blue-100 text-blue-800">GIÁO VIÊN</span>
-            <span class="text-sm font-extrabold text-slate-900" id="staff-session-name">—</span>
-            <span class="text-xs font-mono text-slate-500" id="staff-session-code"></span>
-            <span id="staff-delete-scope-note" class="text-xs text-slate-500"></span>
-          </div>
-          <button onclick="logoutStaff()" class="px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-xs transition">
-            <i class="fa-solid fa-right-from-bracket mr-1"></i> Đăng xuất nhân sự
           </button>
         </div>
       </div>
@@ -305,97 +241,6 @@
           </div>
           <div id="teacher-course-list" class="space-y-3">
             <!-- Rendered dynamically -->
-          </div>
-        </div>
-      </div>
-
-      <!-- TEACHER TAB 1B: STUDENT ACCOUNTS MANAGEMENT -->
-      <div id="teacher-panel-students" class="hidden space-y-6">
-        <div class="grid lg:grid-cols-12 gap-6">
-          <!-- Left: Add / Update Single Student Account -->
-          <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4 h-fit">
-            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <i class="fa-solid fa-user-plus text-blue-600"></i> Cấp / Cập nhật tài khoản học sinh
-            </h2>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Mã học sinh <span class="text-rose-500">*</span></label>
-                <input id="stu-acc-code" type="text" placeholder="VD: HS11A1_01" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Lớp học <span class="text-rose-500">*</span></label>
-                <input id="stu-acc-class" type="text" placeholder="VD: 11A1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-              </div>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Họ và tên <span class="text-rose-500">*</span></label>
-              <input id="stu-acc-name" type="text" placeholder="VD: Nguyễn Văn An" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Mật khẩu cấp <span class="text-rose-500">*</span></label>
-                <input id="stu-acc-password" type="text" placeholder="VD: 123456" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Năm học <span class="text-rose-500">*</span></label>
-                <input id="stu-acc-year" type="text" value="2026-2027" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-              </div>
-            </div>
-            <div class="flex flex-wrap gap-4 pt-1 text-xs font-semibold text-slate-700">
-              <label class="inline-flex items-center gap-2 cursor-pointer">
-                <input id="stu-acc-locked" type="checkbox" class="rounded text-rose-600 focus:ring-rose-500" />
-                <span>Khóa tài khoản</span>
-              </label>
-              <label class="inline-flex items-center gap-2 cursor-pointer">
-                <input id="stu-acc-must-change" type="checkbox" checked class="rounded text-blue-600 focus:ring-blue-500" />
-                <span>Bắt buộc đổi mật khẩu (true/false)</span>
-              </label>
-            </div>
-            <button onclick="saveStudentAccountForm()" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
-              <i class="fa-solid fa-user-check"></i> Lưu tài khoản học sinh
-            </button>
-
-            <div class="border-t border-slate-200 pt-4 space-y-2.5">
-              <label class="block text-xs font-bold text-slate-700">Nhập nhanh danh sách nhiều học sinh (mỗi dòng 1 học sinh)</label>
-              <p class="text-[11px] text-slate-500">Định dạng: <code>MaHS | Ho va Ten | Lop | MatKhau | BiKhoa(true/false) | DoiMK(true/false) | NamHoc</code></p>
-              <textarea id="stu-bulk-input" rows="3" placeholder="HS11A1_01 | Nguyễn Văn An | 11A1 | 123456 | false | true | 2026-2027
-HS11A1_02 | Trần Thị Bình | 11A1 | 123456 | false | true | 2026-2027" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
-              <button onclick="importBulkStudents()" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
-                <i class="fa-solid fa-file-import mr-1"></i> Nhập danh sách hàng loạt vào CSDL
-              </button>
-            </div>
-          </div>
-
-          <!-- Right: Student Roster Table -->
-          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-            <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-              <h3 class="font-bold text-slate-900">Danh sách học sinh trong CSDL (<span id="student-roster-count">0</span>)</h3>
-              <div class="flex flex-wrap gap-2">
-                <input id="roster-search" oninput="renderStudentRoster()" type="text" placeholder="Tìm mã HS hoặc họ tên..." class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                <select id="roster-filter-class" onchange="renderStudentRoster()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium bg-white">
-                  <option value="">Tất cả lớp</option>
-                </select>
-                <input id="roster-filter-year" oninput="renderStudentRoster()" type="text" placeholder="Năm học (VD: 2026-2027)" class="w-36 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs" />
-              </div>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-xs sm:text-sm text-left">
-                <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
-                  <tr>
-                    <th class="px-4 py-3">Mã HS</th>
-                    <th class="px-4 py-3">Họ và tên</th>
-                    <th class="px-4 py-3">Lớp</th>
-                    <th class="px-4 py-3">Năm học</th>
-                    <th class="px-4 py-3">Trạng thái khóa</th>
-                    <th class="px-4 py-3">Đổi MK</th>
-                    <th class="px-4 py-3 text-right">Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody id="student-roster-body" class="divide-y divide-slate-200">
-                  <!-- Rendered dynamically -->
-                </tbody>
-              </table>
-            </div>
           </div>
         </div>
       </div>
@@ -493,35 +338,6 @@ HS11A1_02 | Trần Thị Bình | 11A1 | 123456 | false | true | 2026-2027" class
     </div>
   </div>
 
-  <!-- ==================== FORCE / VOLUNTARY CHANGE PASSWORD MODAL ==================== -->
-  <div id="change-password-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
-      <div class="flex items-center gap-3 text-blue-700">
-        <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-lg">
-          <i class="fa-solid fa-key"></i>
-        </div>
-        <div>
-          <h3 class="font-bold text-lg text-slate-900">Đổi mật khẩu học sinh</h3>
-          <p id="change-pwd-hint" class="text-xs text-slate-500">Vui lòng đặt mật khẩu mới để tiếp tục học tập.</p>
-        </div>
-      </div>
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Mật khẩu mới (tối thiểu 4 ký tự)</label>
-          <input id="new-student-password" type="password" placeholder="Nhập mật khẩu mới" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Xác nhận mật khẩu mới</label>
-          <input id="confirm-student-password" type="password" placeholder="Nhập lại mật khẩu mới" onkeydown="if(event.key==='Enter') submitStudentPasswordChange()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        </div>
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button id="btn-cancel-change-pwd" onclick="closeChangePasswordModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">Để sau</button>
-        <button onclick="submitStudentPasswordChange()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition">Lưu mật khẩu mới</button>
-      </div>
-    </div>
-  </div>
-
   <!-- ==================== CUSTOM CONFIRMATION MODAL (NO alert/confirm) ==================== -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
@@ -546,7 +362,7 @@ HS11A1_02 | Trần Thị Bình | 11A1 | 123456 | false | true | 2026-2027" class
     // =========================================================================
     // 0. CẤU HÌNH SUPABASE & GOOGLE APPS SCRIPT (DRIVE)
     // =========================================================================
-  const SUPABASE_URL = 'https://jrhfbzwhrinzedxjmdvt.supabase.co';
+    const SUPABASE_URL = 'https://jrhfbzwhrinzedxjmdvt.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_GiQLw6Ah5AxF7bWmL1E7sQ_S6Epx8KZ';
   const APPS_SCRIPT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbybKgt7SHTOig_hTSSrn_PDbBlRzSwpFj2Z9Xo90-a86_oTmO8x9sir51MbAj_WElFf8A/exec';
 
@@ -556,30 +372,9 @@ HS11A1_02 | Trần Thị Bình | 11A1 | 123456 | false | true | 2026-2027" class
     // 1. STATE, TIỆN ÍCH THIẾT BỊ & CHUYỂN ĐỔI TỆP
     // =========================================================================
     let currentRole = 'student';
-    let mustChangePwdForced = false;
-    let staffSession = (() => {
-      try {
-        const raw = localStorage.getItem('eduscorm_staff_session');
-        return raw ? JSON.parse(raw) : null;
-      } catch (_) {
-        return null;
-      }
-    })();
-    let studentSession = (() => {
-      try {
-        const raw = localStorage.getItem('eduscorm_student_session');
-        return raw ? JSON.parse(raw) : null;
-      } catch (_) {
-        return null;
-      }
-    })();
     let studentProfile = {
-      id: studentSession?.id || null,
-      studentCode: studentSession?.student_code || '',
-      name: studentSession?.full_name || '',
-      className: studentSession?.class_name || '',
-      schoolYear: studentSession?.school_year || '2026-2027',
-      mustChangePassword: Boolean(studentSession?.must_change_password)
+      name: localStorage.getItem('eduscorm_student_name') || '',
+      className: localStorage.getItem('eduscorm_student_class') || ''
     };
     let pendingUploadData = null;
     let currentPlayingCourse = null;
@@ -844,10 +639,6 @@ HS11A1_02 | Trần Thị Bình | 11A1 | 123456 | false | true | 2026-2027" class
         throw new Error('Không nhận được liên kết mở hợp lệ từ Google Drive/Apps Script.');
       }
 
-      const ownerCode = staffSession?.ma_nhan_su ? String(staffSession.ma_nhan_su).toUpperCase() : null;
-      const ownerId = staffSession?.id || null;
-      const ownerName = staffSession?.full_name || null;
-
       const { data, error } = await supabase
         .from('scorm_lessons')
         .insert({
@@ -859,9 +650,6 @@ HS11A1_02 | Trần Thị Bình | 11A1 | 123456 | false | true | 2026-2027" class
           drive_folder_id: folderId,
           launch_url: launchUrl,
           entry_file: entryFile,
-          owner_user_id: ownerId,
-          owner_staff_code: ownerCode,
-          owner_name: ownerName,
           is_active: true
         })
         .select()
@@ -872,11 +660,6 @@ HS11A1_02 | Trần Thị Bình | 11A1 | 123456 | false | true | 2026-2027" class
     }
 
     async function publishCourse() {
-      if (!staffSession || !staffSession.ma_nhan_su) {
-        showToast('Vui lòng đăng nhập Mã nhân sự (ma_nhan_su) trước khi tải lên bài giảng!', 'warning');
-        document.getElementById('staff-code-input')?.focus();
-        return;
-      }
       const title = document.getElementById('course-title').value.trim();
       const subject = document.getElementById('course-subject').value;
       const grade = document.getElementById('course-grade').value;
@@ -1010,548 +793,6 @@ HS11A1_02 | Trần Thị Bình | 11A1 | 123456 | false | true | 2026-2027" class
       });
     }
 
-
-    // =========================================================================
-    // 2B. ĐĂNG NHẬP HỌC SINH, ĐỔI MẬT KHẨU & QUẢN LÝ DANH SÁCH HỌC SINH
-    // =========================================================================
-    async function sha256Hex(text) {
-      const msgBuffer = new TextEncoder().encode(String(text || ''));
-      const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-
-    function applyStudentSession(row) {
-      studentSession = row;
-      studentProfile = {
-        id: row.id,
-        studentCode: row.student_code || '',
-        name: row.full_name || '',
-        className: row.class_name || '',
-        schoolYear: row.school_year || '2026-2027',
-        mustChangePassword: Boolean(row.must_change_password)
-      };
-      localStorage.setItem('eduscorm_student_session', JSON.stringify(row));
-      renderStudentAuthBanner();
-    }
-
-    function renderStudentAuthBanner() {
-      const loginBox = document.getElementById('student-login-box');
-      const sessionBox = document.getElementById('student-session-box');
-      const subtitle = document.getElementById('student-auth-subtitle');
-      const myClassChk = document.getElementById('filter-my-class-only');
-
-      if (studentSession && studentProfile.name) {
-        loginBox?.classList.add('hidden');
-        sessionBox?.classList.remove('hidden');
-        document.getElementById('session-student-name').textContent = studentProfile.name;
-        document.getElementById('session-student-code').textContent = studentProfile.studentCode ? `(${studentProfile.studentCode})` : '';
-        document.getElementById('session-student-class').textContent = studentProfile.className || 'Chưa xếp lớp';
-        document.getElementById('session-student-year').textContent = studentProfile.schoolYear || '2026-2027';
-        if (subtitle) {
-          subtitle.innerHTML = `Xin chào <strong>${studentProfile.name}</strong> — Lớp <strong>${studentProfile.className}</strong> (Năm học ${studentProfile.schoolYear}). Hệ thống đang tự động lọc học liệu theo lớp của em.`;
-        }
-        if (myClassChk && studentProfile.className) {
-          myClassChk.checked = true;
-        }
-      } else {
-        loginBox?.classList.remove('hidden');
-        sessionBox?.classList.add('hidden');
-        if (subtitle) {
-          subtitle.innerHTML = 'Đăng nhập bằng <strong>Mã học sinh</strong> và <strong>Mật khẩu</strong> để mở khóa bài giảng của lớp em và lưu điểm tự động.';
-        }
-      }
-    }
-
-    async function loginStudent() {
-      const code = (document.getElementById('student-code-input')?.value || '').trim().toUpperCase();
-      const password = (document.getElementById('student-password-input')?.value || '').trim();
-      const schoolYear = (document.getElementById('student-year-input')?.value || '2026-2027').trim();
-
-      if (!code || !password) {
-        showToast('Vui lòng nhập đầy đủ Mã học sinh và Mật khẩu!', 'warning');
-        return;
-      }
-
-      try {
-        let userRow = null;
-        const { data: rpcData, error: rpcError } = await supabase.rpc('student_login', {
-          p_student_code: code,
-          p_password: password,
-          p_school_year: schoolYear || null
-        });
-
-        if (!rpcError && Array.isArray(rpcData) && rpcData.length > 0) {
-          userRow = rpcData[0];
-        } else if (rpcError && !String(rpcError.message || '').includes('function public.student_login')) {
-          throw rpcError;
-        } else {
-          // Dự phòng khi chưa chạy hàm RPC student_login: truy vấn trực tiếp bảng users
-          let q = supabase.from('users').select('*').ilike('student_code', code);
-          if (schoolYear) q = q.eq('school_year', schoolYear);
-          const { data: rows, error: qErr } = await q.limit(1);
-          if (qErr) throw qErr;
-          const found = rows && rows[0];
-          if (!found) {
-            throw new Error('Mã học sinh không tồn tại trên hệ thống.');
-          }
-          if (found.is_locked === true) {
-            throw new Error('Tài khoản học sinh đang bị khóa. Vui lòng liên hệ giáo viên.');
-          }
-          const pwdHash = await sha256Hex(password);
-          const storedPwd = String(found.password_hash || '');
-          if (!storedPwd || (storedPwd !== password && storedPwd.toLowerCase() !== pwdHash.toLowerCase())) {
-            throw new Error('Mật khẩu không chính xác.');
-          }
-          userRow = {
-            id: found.id,
-            student_code: found.student_code || code,
-            full_name: found.full_name || code,
-            class_name: found.class_name || '',
-            is_locked: Boolean(found.is_locked),
-            must_change_password: Boolean(found.must_change_password),
-            school_year: found.school_year || schoolYear || '2026-2027'
-          };
-        }
-
-        applyStudentSession(userRow);
-        await registerOrTouchDevice(userRow.class_name || '');
-        document.getElementById('student-password-input').value = '';
-        showToast(`Đăng nhập thành công: ${userRow.full_name} — Lớp ${userRow.class_name}`, 'success');
-
-        if (userRow.must_change_password === true) {
-          openChangePasswordModal(true);
-        } else {
-          await renderStudentCourses();
-        }
-      } catch (err) {
-        console.error(err);
-        showToast(err.message || 'Đăng nhập thất bại.', 'error');
-      }
-    }
-
-    function logoutStudent() {
-      studentSession = null;
-      studentProfile = {
-        id: null,
-        studentCode: '',
-        name: '',
-        className: '',
-        schoolYear: '2026-2027',
-        mustChangePassword: false
-      };
-      localStorage.removeItem('eduscorm_student_session');
-      renderStudentAuthBanner();
-      renderStudentCourses();
-      showToast('Đã đăng xuất khỏi tài khoản học sinh.', 'info');
-    }
-
-    function openChangePasswordModal(isForced = false) {
-      mustChangePwdForced = Boolean(isForced);
-      const cancelBtn = document.getElementById('btn-cancel-change-pwd');
-      const hint = document.getElementById('change-pwd-hint');
-      if (cancelBtn) cancelBtn.classList.toggle('hidden', mustChangePwdForced);
-      if (hint) {
-        hint.textContent = mustChangePwdForced
-          ? 'Tài khoản của em đang bật yêu cầu đổi mật khẩu lần đầu (must_change_password = true).'
-          : 'Nhập mật khẩu mới cho tài khoản học sinh của em.';
-      }
-      document.getElementById('new-student-password').value = '';
-      document.getElementById('confirm-student-password').value = '';
-      document.getElementById('change-password-modal').classList.remove('hidden');
-    }
-
-    function closeChangePasswordModal() {
-      if (mustChangePwdForced) {
-        showToast('Em cần đổi mật khẩu mới trước khi tiếp tục sử dụng.', 'warning');
-        return;
-      }
-      document.getElementById('change-password-modal').classList.add('hidden');
-    }
-
-    async function submitStudentPasswordChange() {
-      if (!studentProfile.id) return;
-      const newPwd = (document.getElementById('new-student-password')?.value || '').trim();
-      const confirmPwd = (document.getElementById('confirm-student-password')?.value || '').trim();
-
-      if (newPwd.length < 4) {
-        showToast('Mật khẩu mới phải có ít nhất 4 ký tự!', 'warning');
-        return;
-      }
-      if (newPwd !== confirmPwd) {
-        showToast('Mật khẩu xác nhận không khớp!', 'warning');
-        return;
-      }
-
-      try {
-        const { error: rpcErr } = await supabase.rpc('student_change_password', {
-          p_student_id: studentProfile.id,
-          p_new_password: newPwd
-        });
-
-        if (rpcErr && !String(rpcErr.message || '').includes('function public.student_change_password')) {
-          throw rpcErr;
-        } else if (rpcErr) {
-          const hashed = await sha256Hex(newPwd);
-          const { error: updErr } = await supabase
-            .from('users')
-            .update({
-              password_hash: hashed,
-              must_change_password: false,
-              updated_at: new Date().toISOString()
-            })
-            .eq('id', studentProfile.id);
-          if (updErr) throw updErr;
-        }
-
-        mustChangePwdForced = false;
-        applyStudentSession({
-          ...studentSession,
-          must_change_password: false
-        });
-        document.getElementById('change-password-modal').classList.add('hidden');
-        showToast('Đã đổi mật khẩu thành công!', 'success');
-        await renderStudentCourses();
-      } catch (err) {
-        console.error(err);
-        showToast(`Lỗi đổi mật khẩu: ${err.message}`, 'error');
-      }
-    }
-
-    async function getStudentRosterFromSupabase() {
-      const { data, error } = await supabase
-        .from('users')
-        .select('id, student_code, username, full_name, class_name, is_locked, must_change_password, school_year, role, updated_at')
-        .eq('role', 'student')
-        .order('class_name', { ascending: true })
-        .order('student_code', { ascending: true });
-      if (error) throw error;
-      return data || [];
-    }
-
-    async function saveStudentAccountForm() {
-      const code = (document.getElementById('stu-acc-code')?.value || '').trim().toUpperCase();
-      const fullName = (document.getElementById('stu-acc-name')?.value || '').trim();
-      const className = (document.getElementById('stu-acc-class')?.value || '').trim();
-      const rawPwd = (document.getElementById('stu-acc-password')?.value || '').trim();
-      const schoolYear = (document.getElementById('stu-acc-year')?.value || '2026-2027').trim();
-      const isLocked = Boolean(document.getElementById('stu-acc-locked')?.checked);
-      const mustChangePassword = Boolean(document.getElementById('stu-acc-must-change')?.checked);
-
-      if (!code || !fullName || !className || !rawPwd || !schoolYear) {
-        showToast('Vui lòng nhập đủ Mã HS, Họ tên, Lớp, Mật khẩu và Năm học!', 'warning');
-        return;
-      }
-
-      try {
-        const passwordHash = await sha256Hex(rawPwd);
-        const { error } = await supabase
-          .from('users')
-          .upsert(
-            {
-              student_code: code,
-              username: `${code}_${schoolYear}`,
-              full_name: fullName,
-              class_name: className,
-              password_hash: passwordHash,
-              is_locked: isLocked,
-              must_change_password: mustChangePassword,
-              school_year: schoolYear,
-              role: 'student',
-              updated_at: new Date().toISOString()
-            },
-            { onConflict: 'username' }
-          );
-        if (error) throw error;
-
-        showToast(`Đã lưu tài khoản ${code} (${fullName} - ${className})`, 'success');
-        document.getElementById('stu-acc-code').value = '';
-        document.getElementById('stu-acc-name').value = '';
-        document.getElementById('stu-acc-password').value = '';
-        await renderStudentRoster();
-      } catch (err) {
-        console.error(err);
-        showToast(`Lỗi lưu tài khoản: ${err.message}`, 'error');
-      }
-    }
-
-    async function importBulkStudents() {
-      const rawText = (document.getElementById('stu-bulk-input')?.value || '').trim();
-      if (!rawText) {
-        showToast('Vui lòng dán danh sách học sinh trước khi nhập!', 'warning');
-        return;
-      }
-
-      const lines = rawText.split(/
-?
-/).map(l => l.trim()).filter(Boolean);
-      const payloadRows = [];
-
-      for (const line of lines) {
-        const parts = line.split(/[|	;,]/).map(s => s.trim());
-        if (parts.length < 4) continue;
-        const code = parts[0].toUpperCase();
-        const fullName = parts[1];
-        const className = parts[2];
-        const rawPwd = parts[3];
-        const isLocked = String(parts[4] || 'false').toLowerCase() === 'true';
-        const mustChange = String(parts[5] || 'true').toLowerCase() === 'true';
-        const schoolYear = parts[6] || '2026-2027';
-        const passwordHash = await sha256Hex(rawPwd);
-
-        payloadRows.push({
-          student_code: code,
-          username: `${code}_${schoolYear}`,
-          full_name: fullName,
-          class_name: className,
-          password_hash: passwordHash,
-          is_locked: isLocked,
-          must_change_password: mustChange,
-          school_year: schoolYear,
-          role: 'student',
-          updated_at: new Date().toISOString()
-        });
-      }
-
-      if (payloadRows.length === 0) {
-        showToast('Không có dòng hợp lệ. Kiểm tra định dạng: MãHS | Họ tên | Lớp | Mật khẩu', 'warning');
-        return;
-      }
-
-      try {
-        const { error } = await supabase.from('users').upsert(payloadRows, { onConflict: 'username' });
-        if (error) throw error;
-        document.getElementById('stu-bulk-input').value = '';
-        showToast(`Đã nhập/cập nhật ${payloadRows.length} học sinh vào CSDL!`, 'success');
-        await renderStudentRoster();
-      } catch (err) {
-        console.error(err);
-        showToast(`Lỗi nhập hàng loạt: ${err.message}`, 'error');
-      }
-    }
-
-    async function toggleStudentLock(userId, nextLocked) {
-      const { error } = await supabase
-        .from('users')
-        .update({ is_locked: Boolean(nextLocked), updated_at: new Date().toISOString() })
-        .eq('id', userId);
-      if (error) {
-        showToast(`Lỗi cập nhật trạng thái khóa: ${error.message}`, 'error');
-        return;
-      }
-      showToast(nextLocked ? 'Đã khóa tài khoản học sinh.' : 'Đã mở khóa tài khoản học sinh.', 'info');
-      await renderStudentRoster();
-    }
-
-    async function toggleStudentMustChangePwd(userId, nextFlag) {
-      const { error } = await supabase
-        .from('users')
-        .update({ must_change_password: Boolean(nextFlag), updated_at: new Date().toISOString() })
-        .eq('id', userId);
-      if (error) {
-        showToast(`Lỗi cập nhật cờ đổi mật khẩu: ${error.message}`, 'error');
-        return;
-      }
-      showToast(`Đã đặt bắt buộc đổi mật khẩu = ${Boolean(nextFlag)}`, 'info');
-      await renderStudentRoster();
-    }
-
-    async function renderStudentRoster() {
-      const tbody = document.getElementById('student-roster-body');
-      const countEl = document.getElementById('student-roster-count');
-      const classSelect = document.getElementById('roster-filter-class');
-      if (!tbody) return;
-
-      try {
-        const rows = await getStudentRosterFromSupabase();
-        const classes = Array.from(new Set(rows.map(r => (r.class_name || '').trim()).filter(Boolean))).sort();
-        if (classSelect) {
-          const prevVal = classSelect.value;
-          classSelect.innerHTML = `<option value="">Tất cả lớp</option>` + classes.map(cls => `<option value="${cls}">${cls}</option>`).join('');
-          if (classes.includes(prevVal)) classSelect.value = prevVal;
-        }
-
-        const q = (document.getElementById('roster-search')?.value || '').trim().toLowerCase();
-        const clsFilter = classSelect?.value || '';
-        const yearFilter = (document.getElementById('roster-filter-year')?.value || '').trim().toLowerCase();
-
-        const filtered = rows.filter(r => {
-          const code = String(r.student_code || r.username || '').toLowerCase();
-          const name = String(r.full_name || '').toLowerCase();
-          const cls = String(r.class_name || '');
-          const yr = String(r.school_year || '').toLowerCase();
-          const matchQ = !q || code.includes(q) || name.includes(q);
-          const matchCls = !clsFilter || cls === clsFilter;
-          const matchYr = !yearFilter || yr.includes(yearFilter);
-          return matchQ && matchCls && matchYr;
-        });
-
-        if (countEl) countEl.textContent = filtered.length;
-
-        if (filtered.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">Chưa có học sinh nào trong danh sách.</td></tr>`;
-          return;
-        }
-
-        tbody.innerHTML = filtered.map(r => {
-          const locked = Boolean(r.is_locked);
-          const mustChange = Boolean(r.must_change_password);
-          return `
-            <tr class="hover:bg-slate-50">
-              <td class="px-4 py-2.5 font-mono font-bold text-slate-900">${r.student_code || r.username}</td>
-              <td class="px-4 py-2.5 font-semibold text-slate-800">${r.full_name || ''}</td>
-              <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold text-xs">${r.class_name || ''}</span></td>
-              <td class="px-4 py-2.5 text-slate-600">${r.school_year || '2026-2027'}</td>
-              <td class="px-4 py-2.5">
-                <span class="px-2 py-0.5 rounded-full text-xs font-bold ${locked ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
-                  ${locked ? 'Đã khóa' : 'Hoạt động'}
-                </span>
-              </td>
-              <td class="px-4 py-2.5">
-                <span class="px-2 py-0.5 rounded-full text-xs font-mono font-bold ${mustChange ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}">
-                  ${mustChange ? 'true' : 'false'}
-                </span>
-              </td>
-              <td class="px-4 py-2.5 text-right whitespace-nowrap space-x-1">
-                <button onclick="toggleStudentLock('${r.id}', ${!locked})" class="px-2.5 py-1 rounded-lg border text-xs font-semibold ${locked ? 'border-emerald-200 text-emerald-700 hover:bg-emerald-50' : 'border-rose-200 text-rose-600 hover:bg-rose-50'}">
-                  ${locked ? 'Mở khóa' : 'Khóa'}
-                </button>
-                <button onclick="toggleStudentMustChangePwd('${r.id}', ${!mustChange})" class="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-semibold">
-                  Đổi MK: ${!mustChange ? 'true' : 'false'}
-                </button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-      } catch (err) {
-        console.error(err);
-        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-rose-600">Lỗi tải danh sách học sinh: ${err.message}</td></tr>`;
-      }
-    }
-
-
-    // =========================================================================
-    // 2C. ĐĂNG NHẬP GIÁO VIÊN / QUẢN TRỊ BẰNG ma_nhan_su & PHÂN QUYỀN XÓA
-    // =========================================================================
-    function isAdminRole() {
-      return String(staffSession?.role || '').toLowerCase() === 'admin';
-    }
-
-    function canDeleteCourse(course) {
-      if (!staffSession || !staffSession.ma_nhan_su) return false;
-      if (isAdminRole()) return true;
-      const actorCode = String(staffSession.ma_nhan_su || '').trim().toUpperCase();
-      const ownerCode = String(course.ownerStaffCode || '').trim().toUpperCase();
-      return Boolean(actorCode && ownerCode && actorCode === ownerCode);
-    }
-
-    function renderStaffAuthBanner() {
-      const loginForm = document.getElementById('staff-login-form');
-      const sessionCard = document.getElementById('staff-session-card');
-      const roleBadge = document.getElementById('staff-role-badge');
-      const nameEl = document.getElementById('staff-session-name');
-      const codeEl = document.getElementById('staff-session-code');
-      const scopeEl = document.getElementById('staff-delete-scope-note');
-
-      if (staffSession && staffSession.ma_nhan_su) {
-        loginForm?.classList.add('hidden');
-        sessionCard?.classList.remove('hidden');
-        sessionCard?.classList.add('flex');
-        const admin = isAdminRole();
-        if (roleBadge) {
-          roleBadge.textContent = admin ? 'QUẢN TRỊ (ADMIN)' : 'GIÁO VIÊN';
-          roleBadge.className = admin
-            ? 'px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-amber-100 text-amber-800 border border-amber-300'
-            : 'px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-blue-100 text-blue-800 border border-blue-200';
-        }
-        if (nameEl) nameEl.textContent = staffSession.full_name || staffSession.ma_nhan_su;
-        if (codeEl) codeEl.textContent = `(${staffSession.ma_nhan_su})`;
-        if (scopeEl) {
-          scopeEl.textContent = admin
-            ? '• Quyền quản trị: Xóa được toàn bộ bài giảng của mọi giáo viên.'
-            : '• Quyền giáo viên: Chỉ xóa được bài giảng do chính mã nhân sự này tạo.';
-        }
-      } else {
-        loginForm?.classList.remove('hidden');
-        sessionCard?.classList.add('hidden');
-        sessionCard?.classList.remove('flex');
-      }
-    }
-
-    async function loginStaff() {
-      const code = (document.getElementById('staff-code-input')?.value || '').trim().toUpperCase();
-      const password = (document.getElementById('staff-password-input')?.value || '').trim();
-
-      if (!code || !password) {
-        showToast('Vui lòng nhập Mã nhân sự (ma_nhan_su) và Mật khẩu!', 'warning');
-        return;
-      }
-
-      try {
-        let staffRow = null;
-        const { data: rpcData, error: rpcError } = await supabase.rpc('staff_login', {
-          p_ma_nhan_su: code,
-          p_password: password
-        });
-
-        if (!rpcError && Array.isArray(rpcData) && rpcData.length > 0) {
-          staffRow = rpcData[0];
-        } else if (rpcError && !String(rpcError.message || '').includes('function public.staff_login')) {
-          throw rpcError;
-        } else {
-          const { data: rows, error: qErr } = await supabase
-            .from('users')
-            .select('*')
-            .or(`ma_nhan_su.ilike.${code},username.ilike.${code}`)
-            .in('role', ['teacher', 'admin', 'staff'])
-            .limit(1);
-          if (qErr) throw qErr;
-          const found = rows && rows[0];
-          if (!found) {
-            throw new Error('Không tìm thấy mã nhân sự giáo viên/quản trị.');
-          }
-          if (found.is_locked === true) {
-            throw new Error('Tài khoản nhân sự đang bị khóa.');
-          }
-          const pwdHash = await sha256Hex(password);
-          const storedPwd = String(found.password_hash || '');
-          if (!storedPwd || (storedPwd !== password && storedPwd.toLowerCase() !== pwdHash.toLowerCase())) {
-            throw new Error('Mật khẩu nhân sự không chính xác.');
-          }
-          staffRow = {
-            id: found.id,
-            ma_nhan_su: found.ma_nhan_su || code,
-            full_name: found.full_name || code,
-            role: String(found.role || 'teacher').toLowerCase(),
-            is_locked: Boolean(found.is_locked),
-            must_change_password: Boolean(found.must_change_password)
-          };
-        }
-
-        staffSession = {
-          id: staffRow.id,
-          ma_nhan_su: String(staffRow.ma_nhan_su || code).toUpperCase(),
-          full_name: staffRow.full_name || code,
-          role: String(staffRow.role || 'teacher').toLowerCase()
-        };
-        localStorage.setItem('eduscorm_staff_session', JSON.stringify(staffSession));
-        document.getElementById('staff-password-input').value = '';
-        renderStaffAuthBanner();
-        await renderTeacherCourses();
-        showToast(`Đăng nhập thành công: ${staffSession.full_name} [${staffSession.ma_nhan_su}]`, 'success');
-      } catch (err) {
-        console.error(err);
-        showToast(err.message || 'Đăng nhập nhân sự thất bại.', 'error');
-      }
-    }
-
-    async function logoutStaff() {
-      staffSession = null;
-      localStorage.removeItem('eduscorm_staff_session');
-      renderStaffAuthBanner();
-      await renderTeacherCourses();
-      showToast('Đã đăng xuất tài khoản nhân sự.', 'info');
-    }
-
     // =========================================================================
     // 3. UI HELPERS & NAVIGATION
     // =========================================================================
@@ -1619,26 +860,20 @@ HS11A1_02 | Trần Thị Bình | 11A1 | 123456 | false | true | 2026-2027" class
 
     async function switchTeacherTab(tab) {
       const btnUpload = document.getElementById('t-tab-upload');
-      const btnStudents = document.getElementById('t-tab-students');
       const btnGrades = document.getElementById('t-tab-grades');
       const panelUpload = document.getElementById('teacher-panel-upload');
-      const panelStudents = document.getElementById('teacher-panel-students');
       const panelGrades = document.getElementById('teacher-panel-grades');
 
-      const activeCls = 'px-4 py-2 rounded-lg text-sm font-bold bg-blue-600 text-white transition';
-      const idleCls = 'px-4 py-2 rounded-lg text-sm font-bold text-slate-600 hover:bg-slate-100 transition';
-
-      btnUpload.className = tab === 'upload' ? activeCls : idleCls;
-      btnStudents.className = tab === 'students' ? activeCls : idleCls;
-      btnGrades.className = tab === 'grades' ? activeCls : idleCls;
-
-      panelUpload.classList.toggle('hidden', tab !== 'upload');
-      panelStudents.classList.toggle('hidden', tab !== 'students');
-      panelGrades.classList.toggle('hidden', tab !== 'grades');
-
-      if (tab === 'students') {
-        await renderStudentRoster();
-      } else if (tab === 'grades') {
+      if (tab === 'upload') {
+        btnUpload.className = 'px-4 py-2 rounded-lg text-sm font-bold bg-blue-600 text-white transition';
+        btnGrades.className = 'px-4 py-2 rounded-lg text-sm font-bold text-slate-600 hover:bg-slate-100 transition';
+        panelUpload.classList.remove('hidden');
+        panelGrades.classList.add('hidden');
+      } else {
+        btnGrades.className = 'px-4 py-2 rounded-lg text-sm font-bold bg-blue-600 text-white transition';
+        btnUpload.className = 'px-4 py-2 rounded-lg text-sm font-bold text-slate-600 hover:bg-slate-100 transition';
+        panelGrades.classList.remove('hidden');
+        panelUpload.classList.add('hidden');
         await renderGradesTable();
       }
     }
@@ -1792,8 +1027,6 @@ HS11A1_02 | Trần Thị Bình | 11A1 | 123456 | false | true | 2026-2027" class
         entryFile: row.entry_file || 'index.html',
         launchUrl: row.launch_url || '',
         driveFileId: row.drive_file_id || '',
-        ownerStaffCode: row.owner_staff_code || '',
-        ownerName: row.owner_name || '',
         createdAt: row.created_at || new Date().toISOString()
       };
     }
@@ -1812,16 +1045,12 @@ HS11A1_02 | Trần Thị Bình | 11A1 | 123456 | false | true | 2026-2027" class
         const search = (document.getElementById('student-search')?.value || '').trim().toLowerCase();
         const gradeFilter = document.getElementById('filter-grade')?.value || '';
         const subjectFilter = document.getElementById('filter-subject')?.value || '';
-        const onlyMyClass = Boolean(document.getElementById('filter-my-class-only')?.checked);
-        const studentClassClean = String(studentProfile.className || '').trim();
-        const inferredGradeFromClass = (studentClassClean.match(/^(10|11|12)/) || [])[1] || '';
 
         const filtered = courses.filter(c => {
           const matchSearch = !search || c.title.toLowerCase().includes(search) || c.description.toLowerCase().includes(search);
           const matchGrade = !gradeFilter || c.grade === gradeFilter;
           const matchSubject = !subjectFilter || c.subject === subjectFilter;
-          const matchClass = !onlyMyClass || !studentClassClean || !inferredGradeFromClass || c.grade === inferredGradeFromClass;
-          return matchSearch && matchGrade && matchSubject && matchClass;
+          return matchSearch && matchGrade && matchSubject;
         }).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
         if (filtered.length === 0) {
@@ -1894,17 +1123,11 @@ HS11A1_02 | Trần Thị Bình | 11A1 | 123456 | false | true | 2026-2027" class
           return;
         }
 
-        list.innerHTML = courses.map(c => {
-          const deletable = canDeleteCourse(c);
-          const ownerTag = c.ownerStaffCode
-            ? `<span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">GV: ${c.ownerName ? c.ownerName + ' • ' : ''}${c.ownerStaffCode}</span>`
-            : `<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-700">Chưa gắn mã GV (Chỉ Admin xóa được)</span>`;
-          return `
+        list.innerHTML = courses.map(c => `
           <div class="p-4 rounded-xl border border-slate-200 hover:border-blue-300 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50">
             <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-2 mb-1">
+              <div class="flex items-center gap-2 mb-1">
                 <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">${c.subject} • Khối ${c.grade}</span>
-                ${ownerTag}
                 <span class="text-[11px] text-slate-400">${new Date(c.createdAt).toLocaleDateString('vi-VN')}</span>
               </div>
               <h4 class="font-bold text-slate-900 truncate">${c.title}</h4>
@@ -1914,18 +1137,12 @@ HS11A1_02 | Trần Thị Bình | 11A1 | 123456 | false | true | 2026-2027" class
               <button onclick="launchCourse('${c.id}', true)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-blue-50 hover:text-blue-700 text-slate-700 text-xs font-bold transition">
                 <i class="fa-solid fa-eye mr-1"></i> Xem trước
               </button>
-              ${deletable
-                ? `<button onclick="confirmDeleteCourse('${c.id}', '${c.title.replace(/'/g, "\'")}')" class="px-3 py-1.5 rounded-lg bg-white border border-rose-200 hover:bg-rose-50 text-rose-600 text-xs font-bold transition" title="Xóa bài giảng">
-                    <i class="fa-solid fa-trash-can"></i>
-                  </button>`
-                : `<span class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-400 text-[11px] font-semibold" title="Chỉ người tạo bài hoặc Quản trị mới có quyền xóa">
-                    <i class="fa-solid fa-lock mr-1"></i> Không có quyền xóa
-                  </span>`
-              }
+              <button onclick="confirmDeleteCourse('${c.id}', '${c.title.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg bg-white border border-rose-200 hover:bg-rose-50 text-rose-600 text-xs font-bold transition">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
             </div>
           </div>
-        `;
-        }).join('');
+        `).join('');
       } catch (err) {
         console.error(err);
         list.innerHTML = `<p class="text-sm text-rose-600 py-4">Lỗi tải bài giảng: ${err.message}</p>`;
@@ -1933,50 +1150,19 @@ HS11A1_02 | Trần Thị Bình | 11A1 | 123456 | false | true | 2026-2027" class
     }
 
     function confirmDeleteCourse(id, title) {
-      if (!staffSession || !staffSession.ma_nhan_su) {
-        showToast('Vui lòng đăng nhập Mã nhân sự trước khi xóa bài giảng!', 'warning');
-        return;
-      }
       openConfirmModal(
         'Ẩn / Xóa bài giảng?',
         `Bạn có chắc chắn muốn gỡ bài giảng "${title}" khỏi danh sách học liệu trên Supabase không?`,
         async () => {
-          const { data: targetRow, error: fetchErr } = await supabase
+          const { error } = await supabase
             .from('scorm_lessons')
-            .select('id, owner_staff_code')
-            .eq('id', id)
-            .single();
+            .update({ is_active: false })
+            .eq('id', id);
 
-          if (fetchErr || !targetRow) {
-            showToast(`Không tìm thấy bài giảng: ${fetchErr?.message || ''}`, 'error');
+          if (error) {
+            showToast(`Không xóa được bài giảng: ${error.message}`, 'error');
             return;
           }
-
-          if (!canDeleteCourse({ ownerStaffCode: targetRow.owner_staff_code })) {
-            showToast('Chỉ giáo viên tạo bài giảng này hoặc tài khoản Quản trị (admin) mới có quyền xóa!', 'error');
-            return;
-          }
-
-          const { error: rpcErr } = await supabase.rpc('delete_scorm_lesson_guarded', {
-            p_lesson_id: id,
-            p_actor_code: staffSession.ma_nhan_su,
-            p_actor_role: staffSession.role
-          });
-
-          if (rpcErr && !String(rpcErr.message || '').includes('function public.delete_scorm_lesson_guarded')) {
-            showToast(`Không xóa được bài giảng: ${rpcErr.message}`, 'error');
-            return;
-          } else if (rpcErr) {
-            const { error } = await supabase
-              .from('scorm_lessons')
-              .update({ is_active: false })
-              .eq('id', id);
-            if (error) {
-              showToast(`Không xóa được bài giảng: ${error.message}`, 'error');
-              return;
-            }
-          }
-
           showToast('Đã gỡ bài giảng khỏi danh sách.', 'info');
           await renderTeacherCourses();
           await renderStudentCourses();
@@ -2127,16 +1313,10 @@ HS11A1_02 | Trần Thị Bình | 11A1 | 123456 | false | true | 2026-2027" class
     }
 
     async function launchCourse(courseId, isPreview = false) {
-      if (!isPreview) {
-        if (!studentSession || !studentProfile.id || !studentProfile.name) {
-          showToast('Vui lòng đăng nhập bằng Mã học sinh và Mật khẩu trước khi vào học!', 'warning');
-          document.getElementById('student-code-input')?.focus();
-          return;
-        }
-        if (studentProfile.mustChangePassword) {
-          openChangePasswordModal(true);
-          return;
-        }
+      if (!isPreview && (!studentProfile.name || !studentProfile.className)) {
+        showToast('Vui lòng nhập Họ tên và Lớp ở khung phía trên trước khi vào học!', 'warning');
+        document.getElementById('student-name-input')?.focus();
+        return;
       }
 
       const rawLessons = await getAllLessonsFromSupabase();
@@ -2306,18 +1486,7 @@ HS11A1_02 | Trần Thị Bình | 11A1 | 123456 | false | true | 2026-2027" class
 
     // Phơi bày đầy đủ các hàm gọi từ thuộc tính HTML (onclick/onchange/oninput) ra window
     Object.assign(window, {
-      loginStaff,
-      logoutStaff,
-      loginStudent,
-      logoutStudent,
-      openChangePasswordModal,
-      closeChangePasswordModal,
-      submitStudentPasswordChange,
-      saveStudentAccountForm,
-      importBulkStudents,
-      toggleStudentLock,
-      toggleStudentMustChangePwd,
-      renderStudentRoster,
+      saveStudentProfile,
       switchRole,
       switchTeacherTab,
       closeConfirmModal,
@@ -2340,12 +1509,11 @@ HS11A1_02 | Trần Thị Bình | 11A1 | 123456 | false | true | 2026-2027" class
       try {
         await seedSampleCourseIfEmpty();
         setupDragAndDrop();
-        renderStaffAuthBanner();
-        renderStudentAuthBanner();
 
-        if (studentSession && studentProfile.mustChangePassword) {
-          openChangePasswordModal(true);
-        }
+        const nameInput = document.getElementById('student-name-input');
+        const classInput = document.getElementById('student-class-input');
+        if (nameInput) nameInput.value = studentProfile.name;
+        if (classInput) classInput.value = studentProfile.className;
 
         await renderStudentCourses();
       } catch (err) {
