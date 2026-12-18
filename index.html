@@ -1041,7 +1041,7 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
         .replace(/^_|_$/g, '') || 'student';
 
       const { data, error } = await supabase
-        .from('users')
+        .from('users_eleaning')
         .upsert(
           {
             student_code: slug,
@@ -1090,7 +1090,7 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
     async function getAllGradesFromSupabase() {
       const [attemptsRes, usersRes, lessonsRes] = await Promise.all([
         supabase.from('scorm_attempts').select('*').order('updated_at', { ascending: false }),
-        supabase.from('users').select('id, full_name, class_name, student_code'),
+        supabase.from('users_eleaning').select('id, full_name, class_name, student_code'),
         supabase.from('scorm_lessons').select('id, title, subject, grade')
       ]);
 
@@ -1195,7 +1195,7 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
           throw rpcError;
         } else {
           // Dự phòng khi chưa chạy hàm RPC student_login: truy vấn trực tiếp bảng users
-          let q = supabase.from('users').select('*').ilike('student_code', code);
+          let q = supabase.from('users_eleaning').select('*').ilike('student_code', code);
           if (schoolYear) q = q.eq('school_year', schoolYear);
           const { data: rows, error: qErr } = await q.limit(1);
           if (qErr) throw qErr;
@@ -1307,7 +1307,7 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
     } else if (rpcErr) {
       const hashed = await sha256Hex(newPwd);
       const { error: updErr } = await supabase
-        .from('users')
+        .from('users_eleaning')
         .update({
           password_hash: hashed,
           must_change_password: false,
@@ -1333,7 +1333,7 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
 
     async function getStudentRosterFromSupabase() {
       const { data, error } = await supabase
-        .from('users')
+        .from('users_eleaning')
         .select('id, student_code, username, full_name, class_name, is_locked, must_change_password, school_year, role, updated_at')
         .eq('role', 'student')
         .order('class_name', { ascending: true })
@@ -1359,7 +1359,7 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
       try {
         const passwordHash = await sha256Hex(rawPwd);
         const { error } = await supabase
-          .from('users')
+          .from('users_eleaning')
           .upsert(
             {
               student_code: code,
@@ -1430,7 +1430,7 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
       }
 
       try {
-        const { error } = await supabase.from('users').upsert(payloadRows, { onConflict: 'username' });
+        const { error } = await supabase.from('users_eleaning').upsert(payloadRows, { onConflict: 'username' });
         if (error) throw error;
         document.getElementById('stu-bulk-input').value = '';
         showToast(`Đã nhập/cập nhật ${payloadRows.length} học sinh vào CSDL!`, 'success');
@@ -1443,7 +1443,7 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
 
     async function toggleStudentLock(userId, nextLocked) {
       const { error } = await supabase
-        .from('users')
+        .from('users_eleaning')
         .update({ is_locked: Boolean(nextLocked), updated_at: new Date().toISOString() })
         .eq('id', userId);
       if (error) {
@@ -1456,7 +1456,7 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
 
     async function toggleStudentMustChangePwd(userId, nextFlag) {
       const { error } = await supabase
-        .from('users')
+        .from('users_eleaning')
         .update({ must_change_password: Boolean(nextFlag), updated_at: new Date().toISOString() })
         .eq('id', userId);
       if (error) {
@@ -1631,7 +1631,7 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
           throw rpcError;
         } else {
           const { data: rows, error: qErr } = await supabase
-            .from('users')
+            .from('users_eleaning')
             .select('*')
             .or(`ma_nhan_su.ilike.${code},username.ilike.${code}`)
             .in('role', ['teacher', 'admin', 'staff'])
@@ -1694,7 +1694,7 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
 
     async function getStaffRosterFromSupabase() {
       const { data, error } = await supabase
-        .from('users')
+        .from('users_eleaning')
         .select('id, ma_nhan_su, username, full_name, role, is_locked, updated_at')
         .in('role', ['teacher', 'admin', 'staff'])
         .order('ma_nhan_su', { ascending: true });
@@ -1717,7 +1717,7 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
       try {
         const passwordHash = await sha256Hex(rawPwd);
         const { error } = await supabase
-          .from('users')
+          .from('users_eleaning')
           .upsert(
             {
               ma_nhan_su: code,
@@ -1795,7 +1795,7 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
 
     async function toggleStaffLock(userId, nextLocked) {
       const { error } = await supabase
-        .from('users')
+        .from('users_eleaning')
         .update({ is_locked: Boolean(nextLocked), updated_at: new Date().toISOString() })
         .eq('id', userId);
       if (error) {
