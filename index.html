@@ -582,11 +582,19 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
           <span id="telemetry-status" class="font-bold text-amber-400 ml-1">not attempted</span>
         </div>
         <div class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg">
-          <span class="text-slate-400">Điểm:</span>
+          <span class="text-slate-400">Tiến độ:</span>
+          <span id="telemetry-progress" class="font-bold text-sky-400 ml-1">0%</span>
+        </div>
+        <div class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg">
+          <span class="text-slate-400">Trắc nghiệm:</span>
           <span id="telemetry-score" class="font-bold text-emerald-400 ml-1">-- / 100</span>
         </div>
+        <div class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg" title="Công thức: 30% tiến độ + 70% trắc nghiệm (khi đã nộp bài)">
+          <span class="text-slate-400">Điểm quá trình:</span>
+          <span id="telemetry-overall" class="font-bold text-amber-300 ml-1">-- / 100</span>
+        </div>
         <button onclick="manualFinishAndSave()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition flex items-center gap-1.5">
-          <i class="fa-solid fa-floppy-disk"></i> Hoàn thành & Lưu điểm
+          <i class="fa-solid fa-floppy-disk"></i> Hoàn thành &amp; Lưu điểm
         </button>
         <button onclick="toggleFullscreenPlayer()" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-200 transition" title="Toàn màn hình">
           <i class="fa-solid fa-expand"></i>
@@ -807,43 +815,57 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
   </div>
 
   <script>
-    function sendScormData(scoreRaw, lessonStatus) {
+    const viewedSteps = new Set(['intro']);
+    const totalSteps = 4;
+    function computeProgress() { return Math.min(100, Math.round((viewedSteps.size / totalSteps) * 100)); }
+    function computeStageScore() {
+      let correct = 0;
+      ['q1', 'q2', 'q3'].forEach(name => {
+        const checked = document.querySelector('input[name="' + name + '"]:checked');
+        if (checked && checked.value === '1') correct++;
+      });
+      return { correct, score: Math.round((correct / 3) * 100) };
+    }
+    function sendScormData(scoreRaw, lessonStatus, progress, stageType = 'progress', suspendObj = {}) {
+      const pct = progress !== undefined ? progress : computeProgress();
+      const suspendData = JSON.stringify({ progress: pct, visited: [...viewedSteps], ...suspendObj });
       try {
         const api = window.parent && window.parent.API ? window.parent.API : null;
         if (api) {
           api.LMSInitialize("");
           if (scoreRaw !== undefined) api.LMSSetValue("cmi.core.score.raw", String(scoreRaw));
           if (lessonStatus) api.LMSSetValue("cmi.core.lesson_status", String(lessonStatus));
+          api.LMSSetValue("cmi.core.progress", String(pct));
+          api.LMSSetValue("cmi.suspend_data", suspendData);
           api.LMSCommit("");
         }
-      } catch (e) {
-        // Bỏ qua nếu bị chặn cross-origin, sẽ dùng postMessage bên dưới
-      }
-
+      } catch (e) {}
       if (window.parent && window.parent !== window) {
-        window.parent.postMessage({
-          type: 'SCORM_COMMIT',
-          score: scoreRaw,
-          status: lessonStatus
-        }, '*');
+        window.parent.postMessage({ source: 'SCORM_SCO_BAI17', type: stageType, score: scoreRaw, status: lessonStatus, progress: pct, suspendData }, '*');
       }
     }
-
-    function gradeAndCommit() {
-      let correct = 0;
-      ['q1', 'q2', 'q3'].forEach(name => {
-        const checked = document.querySelector('input[name="' + name + '"]:checked');
-        if (checked && checked.value === '1') correct++;
+    ['q1', 'q2', 'q3'].forEach(name => {
+      document.querySelectorAll('input[name="' + name + '"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+          viewedSteps.add(name);
+          const st = computeStageScore();
+          const box = document.getElementById('result-box');
+          box.className = 'text-sm font-bold text-blue-700';
+          box.textContent = 'Điểm giai đoạn (tạm tính): ' + st.correct + '/3 câu (' + st.score + '/100) • Tiến độ: ' + computeProgress() + '%';
+          sendScormData(st.score, 'incomplete', computeProgress(), 'stage_score', { answered: st.correct });
+        });
       });
-      const score = Math.round((correct / 3) * 100);
-      const status = score >= 65 ? 'passed' : 'completed';
+    });
+    function gradeAndCommit() {
+      ['q1', 'q2', 'q3'].forEach(k => viewedSteps.add(k));
+      const st = computeStageScore();
+      const status = st.score >= 65 ? 'passed' : 'completed';
       const box = document.getElementById('result-box');
-      box.className = 'text-sm font-bold ' + (score >= 65 ? 'text-emerald-700' : 'text-amber-700');
-      box.textContent = 'Kết quả: Đúng ' + correct + '/3 câu (' + score + '/100 điểm) — Đã đồng bộ lên LMS!';
-      sendScormData(score, status);
+      box.className = 'text-sm font-bold ' + (st.score >= 65 ? 'text-emerald-700' : 'text-amber-700');
+      box.textContent = 'Kết quả: Đúng ' + st.correct + '/3 câu (' + st.score + '/100 điểm) — Tiến độ ' + computeProgress() + '% — Đã đồng bộ lên LMS!';
+      sendScormData(st.score, status, 100, 'quiz_score', { answered: st.correct });
     }
-
-    sendScormData(undefined, 'incomplete');
+    sendScormData(undefined, 'incomplete', computeProgress(), 'progress');
   <\/script>
 </body>
 </html>`;
@@ -1041,7 +1063,7 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
         .replace(/^_|_$/g, '') || 'student';
 
       const { data, error } = await supabase
-        .from('users_eleaning')
+        .from('scom_users')
         .upsert(
           {
             student_code: slug,
@@ -1090,7 +1112,7 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
     async function getAllGradesFromSupabase() {
       const [attemptsRes, usersRes, lessonsRes] = await Promise.all([
         supabase.from('scorm_attempts').select('*').order('updated_at', { ascending: false }),
-        supabase.from('users_eleaning').select('id, full_name, class_name, student_code'),
+        supabase.from('scom_users').select('id, full_name, class_name, student_code'),
         supabase.from('scorm_lessons').select('id, title, subject, grade')
       ]);
 
@@ -1195,7 +1217,7 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
           throw rpcError;
         } else {
           // Dự phòng khi chưa chạy hàm RPC student_login: truy vấn trực tiếp bảng users
-          let q = supabase.from('users_eleaning').select('*').ilike('student_code', code);
+          let q = supabase.from('scom_users').select('*').ilike('student_code', code);
           if (schoolYear) q = q.eq('school_year', schoolYear);
           const { data: rows, error: qErr } = await q.limit(1);
           if (qErr) throw qErr;
@@ -1307,7 +1329,7 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
     } else if (rpcErr) {
       const hashed = await sha256Hex(newPwd);
       const { error: updErr } = await supabase
-        .from('users_eleaning')
+        .from('scom_users')
         .update({
           password_hash: hashed,
           must_change_password: false,
@@ -1333,7 +1355,7 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
 
     async function getStudentRosterFromSupabase() {
       const { data, error } = await supabase
-        .from('users_eleaning')
+        .from('scom_users')
         .select('id, student_code, username, full_name, class_name, is_locked, must_change_password, school_year, role, updated_at')
         .eq('role', 'student')
         .order('class_name', { ascending: true })
@@ -1359,7 +1381,7 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
       try {
         const passwordHash = await sha256Hex(rawPwd);
         const { error } = await supabase
-          .from('users_eleaning')
+          .from('scom_users')
           .upsert(
             {
               student_code: code,
@@ -1430,7 +1452,7 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
       }
 
       try {
-        const { error } = await supabase.from('users_eleaning').upsert(payloadRows, { onConflict: 'username' });
+        const { error } = await supabase.from('scom_users').upsert(payloadRows, { onConflict: 'username' });
         if (error) throw error;
         document.getElementById('stu-bulk-input').value = '';
         showToast(`Đã nhập/cập nhật ${payloadRows.length} học sinh vào CSDL!`, 'success');
@@ -1443,7 +1465,7 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
 
     async function toggleStudentLock(userId, nextLocked) {
       const { error } = await supabase
-        .from('users_eleaning')
+        .from('scom_users')
         .update({ is_locked: Boolean(nextLocked), updated_at: new Date().toISOString() })
         .eq('id', userId);
       if (error) {
@@ -1456,7 +1478,7 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
 
     async function toggleStudentMustChangePwd(userId, nextFlag) {
       const { error } = await supabase
-        .from('users_eleaning')
+        .from('scom_users')
         .update({ must_change_password: Boolean(nextFlag), updated_at: new Date().toISOString() })
         .eq('id', userId);
       if (error) {
@@ -1631,7 +1653,7 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
           throw rpcError;
         } else {
           const { data: rows, error: qErr } = await supabase
-            .from('users_eleaning')
+            .from('scom_users')
             .select('*')
             .or(`ma_nhan_su.ilike.${code},username.ilike.${code}`)
             .in('role', ['teacher', 'admin', 'staff'])
@@ -1694,7 +1716,7 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
 
     async function getStaffRosterFromSupabase() {
       const { data, error } = await supabase
-        .from('users_eleaning')
+        .from('scom_users')
         .select('id, ma_nhan_su, username, full_name, role, is_locked, updated_at')
         .in('role', ['teacher', 'admin', 'staff'])
         .order('ma_nhan_su', { ascending: true });
@@ -1717,7 +1739,7 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
       try {
         const passwordHash = await sha256Hex(rawPwd);
         const { error } = await supabase
-          .from('users_eleaning')
+          .from('scom_users')
           .upsert(
             {
               ma_nhan_su: code,
@@ -1782,7 +1804,7 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
       }
 
       try {
-        const { error } = await supabase.from('users').upsert(payloadRows, { onConflict: 'username' });
+        const { error } = await supabase.from('scom_users').upsert(payloadRows, { onConflict: 'username' });
         if (error) throw error;
         document.getElementById('staff-bulk-input').value = '';
         showToast(`Đã nhập/cập nhật ${payloadRows.length} nhân sự vào CSDL!`, 'success');
@@ -1795,7 +1817,7 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
 
     async function toggleStaffLock(userId, nextLocked) {
       const { error } = await supabase
-        .from('users_eleaning')
+        .from('scom_users')
         .update({ is_locked: Boolean(nextLocked), updated_at: new Date().toISOString() })
         .eq('id', userId);
       if (error) {
@@ -2395,6 +2417,7 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
           'cmi.core.score.raw': '',
           'cmi.core.score.min': '0',
           'cmi.core.score.max': '100',
+          'cmi.core.progress': '0',
           'cmi.core.lesson_location': '',
           'cmi.suspend_data': ''
         };
@@ -2402,104 +2425,134 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
       }
     };
 
-    window.API = {
-      LMSInitialize() {
-        ScormRuntime.initialized = true;
-        ScormRuntime.lastError = '0';
-        if (ScormRuntime.data['cmi.core.lesson_status'] === 'not attempted') {
-          ScormRuntime.data['cmi.core.lesson_status'] = 'incomplete';
+    function parseProgressFromPayload(payload) {
+      if (payload.progress !== undefined && payload.progress !== null && payload.progress !== '') {
+        const n = Number(payload.progress);
+        if (Number.isFinite(n)) return Math.max(0, Math.min(100, n <= 1 && n > 0 ? Math.round(n * 100) : Math.round(n)));
+      }
+      const cur = Number(payload.visitedCount ?? payload.visited ?? payload.current ?? payload.step);
+      const tot = Number(payload.totalCount ?? payload.total ?? payload.steps);
+      if (Number.isFinite(cur) && Number.isFinite(tot) && tot > 0) {
+        return Math.max(0, Math.min(100, Math.round((cur / tot) * 100)));
+      }
+      if (Array.isArray(payload.visitedTabs) && Number.isFinite(tot) && tot > 0) {
+        return Math.max(0, Math.min(100, Math.round((payload.visitedTabs.length / tot) * 100)));
+      }
+      return null;
+    }
+
+    function parseScoreFromPayload(payload) {
+      const candidates = [
+        payload.score,
+        payload.scoreRaw,
+        payload.quizScore,
+        payload.stageScore,
+        payload.rawScore
+      ];
+      for (const v of candidates) {
+        if (v !== undefined && v !== null && v !== '' && Number.isFinite(Number(v))) {
+          return Math.max(0, Math.min(100, Number(v)));
         }
-        updatePlayerTelemetry();
-        return 'true';
-      },
-      LMSFinish() {
-        ScormRuntime.initialized = false;
-        persistCurrentAttempt(false);
-        return 'true';
-      },
-      LMSGetValue(key) {
-        ScormRuntime.lastError = '0';
-        return ScormRuntime.data[key] !== undefined ? String(ScormRuntime.data[key]) : '';
-      },
-      LMSSetValue(key, value) {
-        ScormRuntime.lastError = '0';
-        ScormRuntime.data[key] = String(value);
-        updatePlayerTelemetry();
-        return 'true';
-      },
-      LMSCommit() {
-        ScormRuntime.lastError = '0';
-        persistCurrentAttempt(true);
-        return 'true';
-      },
-      LMSGetLastError() { return ScormRuntime.lastError; },
-      LMSGetErrorString(code) { return code === '0' ? 'No Error' : 'General Exception'; },
-      LMSGetDiagnostic() { return 'EduSCORM 1.2 Runtime API'; }
-    };
+      }
+      return null;
+    }
 
     window.addEventListener('message', async (event) => {
       const payload = event.data;
       if (!payload || typeof payload !== 'object') return;
 
+      // 1. Nhánh bắt trực tiếp từ bài giảng SCO (Bài 16, Bài 17, bài mẫu...)
+      if (payload.source === 'SCORM_SCO_BAI17' || payload.source === 'EDUSCORM_SCO') {
+        if (payload.suspendData !== undefined) {
+          ScormRuntime.data['cmi.suspend_data'] = String(payload.suspendData);
+        }
+
+        const pct = parseProgressFromPayload(payload);
+        if (pct !== null) {
+          const prevProg = Number(ScormRuntime.data['cmi.core.progress'] || 0);
+          const nextProg = Math.max(Number.isFinite(prevProg) ? prevProg : 0, pct);
+          ScormRuntime.data['cmi.core.progress'] = String(Math.min(100, nextProg));
+        }
+
+        const score = parseScoreFromPayload(payload);
+        const isQuiz = payload.type === 'quiz_score' || payload.type === 'final_score' || payload.isFinal === true;
+        const isStage = payload.type === 'stage_score' || payload.type === 'partial_score';
+
+        if (score !== null && (isQuiz || isStage || payload.type === 'score')) {
+          ScormRuntime.data['cmi.core.score.raw'] = String(score);
+          if (isQuiz) {
+            ScormRuntime.data['cmi.core.lesson_status'] = score >= 60 ? 'passed' : 'completed';
+          } else if (payload.status) {
+            ScormRuntime.data['cmi.core.lesson_status'] = String(payload.status);
+          } else if (ScormRuntime.data['cmi.core.lesson_status'] === 'not attempted') {
+            ScormRuntime.data['cmi.core.lesson_status'] = 'incomplete';
+          }
+        } else if (payload.status) {
+          ScormRuntime.data['cmi.core.lesson_status'] = String(payload.status);
+        } else if (ScormRuntime.data['cmi.core.lesson_status'] === 'not attempted') {
+          ScormRuntime.data['cmi.core.lesson_status'] = 'incomplete';
+        }
+
+        updatePlayerTelemetry();
+        await persistCurrentAttempt(isQuiz);
+        return;
+      }
+
+      // 2. Các thông điệp SCORM 1.2 chuẩn / legacy
       if (payload.type === 'SCORM_SET_VALUE' && payload.key) {
-        ScormRuntime.data[String(payload.key)] = String(payload.value ?? '');
+        const key = String(payload.key);
+        const val = String(payload.value ?? '');
+        ScormRuntime.data[key] = val;
+        if (key === 'cmi.core.lesson_status' && ScormRuntime.data['cmi.core.lesson_status'] === 'not attempted') {
+          ScormRuntime.data['cmi.core.lesson_status'] = 'incomplete';
+        }
         updatePlayerTelemetry();
       } else if (payload.type === 'SCORM_SCORE_UPDATE') {
-        if (payload.score !== undefined && payload.score !== null && payload.score !== '') {
-          ScormRuntime.data['cmi.core.score.raw'] = String(payload.score);
-        }
-        if (payload.status) {
-          ScormRuntime.data['cmi.core.lesson_status'] = String(payload.status);
-        }
-        if (payload.suspendData !== undefined) {
-          ScormRuntime.data['cmi.suspend_data'] = String(payload.suspendData || '');
-        }
+        const score = parseScoreFromPayload(payload);
+        if (score !== null) ScormRuntime.data['cmi.core.score.raw'] = String(score);
+        const pct = parseProgressFromPayload(payload);
+        if (pct !== null) ScormRuntime.data['cmi.core.progress'] = String(pct);
+        if (payload.status) ScormRuntime.data['cmi.core.lesson_status'] = String(payload.status);
+        if (payload.suspendData !== undefined) ScormRuntime.data['cmi.suspend_data'] = String(payload.suspendData || '');
         updatePlayerTelemetry();
       } else if (payload.type === 'SCORM_COMMIT' || payload.type === 'SCORM_FINISH' || payload.type === 'EDUSCORM_COMMIT') {
-        const nextScore = payload.score !== undefined ? payload.score : payload.scoreRaw;
+        const score = parseScoreFromPayload(payload);
+        const pct = parseProgressFromPayload(payload);
         const nextStatus = payload.status || payload.lessonStatus;
-        if (nextScore !== undefined && nextScore !== null && nextScore !== '') {
-          ScormRuntime.data['cmi.core.score.raw'] = String(nextScore);
-        }
-        if (nextStatus) {
-          ScormRuntime.data['cmi.core.lesson_status'] = String(nextStatus);
-        }
-        if (payload.suspendData !== undefined) {
-          ScormRuntime.data['cmi.suspend_data'] = String(payload.suspendData || '');
-        }
+        if (score !== null) ScormRuntime.data['cmi.core.score.raw'] = String(score);
+        if (pct !== null) ScormRuntime.data['cmi.core.progress'] = String(pct);
+        if (nextStatus) ScormRuntime.data['cmi.core.lesson_status'] = String(nextStatus);
+        if (payload.suspendData !== undefined) ScormRuntime.data['cmi.suspend_data'] = String(payload.suspendData || '');
         ScormRuntime.initialized = payload.type !== 'SCORM_FINISH';
         updatePlayerTelemetry();
         await persistCurrentAttempt(payload.type === 'SCORM_FINISH' || payload.type === 'EDUSCORM_COMMIT');
+      } else {
+        // 3. Nhánh dự phòng nếu gói SCORM gửi object tự do có progress / score
+        const pct = parseProgressFromPayload(payload);
+        const score = parseScoreFromPayload(payload);
+        if (pct !== null || score !== null) {
+          if (pct !== null) ScormRuntime.data['cmi.core.progress'] = String(pct);
+          if (score !== null) ScormRuntime.data['cmi.core.score.raw'] = String(score);
+          if (payload.suspendData !== undefined) ScormRuntime.data['cmi.suspend_data'] = String(payload.suspendData);
+          if (ScormRuntime.data['cmi.core.lesson_status'] === 'not attempted') {
+            ScormRuntime.data['cmi.core.lesson_status'] = 'incomplete';
+          }
+          updatePlayerTelemetry();
+        }
       }
     });
-
-    function updatePlayerTelemetry() {
-      const status = ScormRuntime.data['cmi.core.lesson_status'] || 'not attempted';
-      const score = ScormRuntime.data['cmi.core.score.raw'];
-      const statusEl = document.getElementById('telemetry-status');
-      const scoreEl = document.getElementById('telemetry-score');
-
-      const statusLabels = {
-        'passed': 'Đạt (passed)',
-        'completed': 'Hoàn thành (completed)',
-        'incomplete': 'Đang học (incomplete)',
-        'failed': 'Chưa đạt (failed)',
-        'not attempted': 'Chưa bắt đầu'
-      };
-      if (statusEl) {
-        statusEl.textContent = statusLabels[status] || status;
-        statusEl.className = 'font-bold ml-1 ' + (status === 'passed' || status === 'completed' ? 'text-emerald-400' : 'text-amber-400');
-      }
-      if (scoreEl) {
-        scoreEl.textContent = score !== '' && score !== undefined ? `${score} / 100` : '-- / 100';
-      }
-    }
 
     async function persistCurrentAttempt(showNotification = false) {
       if (!currentPlayingCourse || currentPlayingCourse.isPreview) return;
       const scoreVal = ScormRuntime.data['cmi.core.score.raw'];
+      const progressVal = Number(ScormRuntime.data['cmi.core.progress'] || 0);
       const statusVal = ScormRuntime.data['cmi.core.lesson_status'] || 'incomplete';
-      const suspendVal = ScormRuntime.data['cmi.suspend_data'] || null;
+      const suspendVal = ScormRuntime.data['cmi.suspend_data'] || '';
+
+      const combinedSuspend = JSON.stringify({
+        progress: Number.isFinite(progressVal) ? progressVal : 0,
+        raw: suspendVal
+      });
 
       try {
         await saveScoreAttemptToSupabase({
@@ -2508,66 +2561,48 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
           lessonId: currentPlayingCourse.id,
           scoreRaw: scoreVal !== '' ? Number(scoreVal) : 0,
           lessonStatus: statusVal,
-          suspendData: suspendVal
+          suspendData: combinedSuspend
         });
         if (showNotification) {
-          showToast(`Đã lưu điểm (${scoreVal !== '' ? Number(scoreVal) : 0}/100) lên Supabase!`, 'success');
+          showToast(`Đã lưu điểm (${scoreVal !== '' ? Number(scoreVal) : 0}/100) • Tiến độ ${progressVal}% lên Supabase!`, 'success');
         }
       } catch (err) {
         console.error(err);
         showToast(`Lỗi lưu điểm lên Supabase: ${err.message}`, 'error');
       }
     }
+    function updatePlayerTelemetry() {
+      const status = ScormRuntime.data['cmi.core.lesson_status'] || 'not attempted';
+      const scoreRaw = ScormRuntime.data['cmi.core.score.raw'];
+      const progressRaw = ScormRuntime.data['cmi.core.progress'];
 
-    async function launchCourse(courseId, isPreview = false) {
-      if (!isPreview) {
-        if (!studentSession || !studentProfile.id || !studentProfile.name) {
-          showToast('Vui lòng đăng nhập bằng Mã học sinh và Mật khẩu trước khi vào học!', 'warning');
-          document.getElementById('student-code-input')?.focus();
-          return;
-        }
-        if (studentProfile.mustChangePassword) {
-          openChangePasswordModal(true);
-          return;
-        }
+      const hasQuiz = scoreRaw !== '' && scoreRaw !== undefined && Number.isFinite(Number(scoreRaw));
+      const quizNum = hasQuiz ? Math.max(0, Math.min(100, Number(scoreRaw))) : null;
+      const progressNum = Number.isFinite(Number(progressRaw))
+        ? Math.max(0, Math.min(100, Number(progressRaw)))
+        : 0;
+      const overallNum = hasQuiz ? Math.round(progressNum * 0.3 + quizNum * 0.7) : null;
+
+      const statusEl = document.getElementById('telemetry-status');
+      const progressEl = document.getElementById('telemetry-progress');
+      const scoreEl = document.getElementById('telemetry-score');
+      const overallEl = document.getElementById('telemetry-overall');
+
+      const statusLabels = {
+        'passed': 'Đạt (passed)',
+        'completed': 'Hoàn thành (completed)',
+        'incomplete': 'Đang học (incomplete)',
+        'failed': 'Chưa đạt (failed)',
+        'not attempted': 'Chưa bắt đầu'
+      };
+
+      if (statusEl) {
+        statusEl.textContent = statusLabels[status] || status;
+        statusEl.className = 'font-bold ml-1 ' + (status === 'passed' || status === 'completed' ? 'text-emerald-400' : 'text-amber-400');
       }
-
-      const rawLessons = await getAllLessonsFromSupabase();
-      const courseRow = rawLessons.find(r => String(r.id) === String(courseId));
-      if (!courseRow) {
-        showToast('Không tìm thấy bài giảng trên hệ thống.', 'error');
-        return;
-      }
-      const course = normalizeLessonItem(courseRow);
-
-      currentPlayingCourse = { ...course, isPreview };
-      ScormRuntime.reset(
-        isPreview ? 'Giáo viên (Xem trước)' : studentProfile.name,
-        isPreview ? 'GV' : studentProfile.className
-      );
-
-      document.getElementById('player-course-title').textContent = course.title;
-      document.getElementById('player-student-label').textContent = isPreview
-        ? 'Chế độ xem trước của Giáo viên'
-        : `${studentProfile.name} — Lớp ${studentProfile.className}`;
-
-      activeBlobUrls.forEach(url => URL.revokeObjectURL(url));
-      activeBlobUrls = [];
-
-      const iframe = document.getElementById('scorm-iframe');
-      if (course.isSample) {
-        const sampleBlob = new Blob([SAMPLE_SQL_HTML], { type: 'text/html' });
-        const sampleUrl = URL.createObjectURL(sampleBlob);
-        activeBlobUrls.push(sampleUrl);
-        iframe.src = sampleUrl;
-      } else if (course.launchUrl && course.launchUrl.startsWith('http') && !course.launchUrl.includes('drive_lesson_') && !course.launchUrl.includes('drive.google.com/drive/folders/')) {
-        iframe.src = course.launchUrl;
-      } else {
-        showToast('Bài giảng này chưa có liên kết mở hợp lệ từ Apps Script/Drive.', 'error');
-        return;
-      }
-
-      document.getElementById('scorm-player-modal').classList.remove('hidden');
+      if (progressEl) progressEl.textContent = `${progressNum}%`;
+      if (scoreEl) scoreEl.textContent = hasQuiz ? `${quizNum} / 100` : '-- / 100';
+      if (overallEl) overallEl.textContent = overallNum !== null ? `${overallNum} / 100` : '-- / 100';
     }
 
     async function manualFinishAndSave() {
@@ -2756,6 +2791,57 @@ GV002 | Nguyễn Thị Lan | teacher | 123456 | false" class="w-full px-3 py-2 r
         showToast('Không thể khởi tạo dữ liệu trực tuyến.', 'error');
       }
     });
-  </script>
+    async function launchCourse(courseId, isPreview = false) {
+      if (!isPreview) {
+        if (!studentSession || !studentProfile.id || !studentProfile.name) {
+          showToast('Vui lòng đăng nhập bằng Mã học sinh và Mật khẩu trước khi vào học!', 'warning');
+          document.getElementById('student-code-input')?.focus();
+          return;
+        }
+        if (studentProfile.mustChangePassword) {
+          openChangePasswordModal(true);
+          return;
+        }
+      }
+
+      const rawLessons = await getAllLessonsFromSupabase();
+      const courseRow = rawLessons.find(r => String(r.id) === String(courseId));
+      if (!courseRow) {
+        showToast('Không tìm thấy bài giảng trên hệ thống.', 'error');
+        return;
+      }
+      const course = normalizeLessonItem(courseRow);
+
+      currentPlayingCourse = { ...course, isPreview };
+      ScormRuntime.reset(
+        isPreview ? 'Giáo viên (Xem trước)' : studentProfile.name,
+        isPreview ? 'GV' : studentProfile.className
+      );
+
+      document.getElementById('player-course-title').textContent = course.title;
+      document.getElementById('player-student-label').textContent = isPreview
+        ? 'Chế độ xem trước của Giáo viên'
+        : `${studentProfile.name} — Lớp ${studentProfile.className}`;
+
+      activeBlobUrls.forEach(url => URL.revokeObjectURL(url));
+      activeBlobUrls = [];
+
+      const iframe = document.getElementById('scorm-iframe');
+      if (course.isSample) {
+        const sampleBlob = new Blob([SAMPLE_SQL_HTML], { type: 'text/html' });
+        const sampleUrl = URL.createObjectURL(sampleBlob);
+        activeBlobUrls.push(sampleUrl);
+        iframe.src = sampleUrl;
+      } else if (course.launchUrl && course.launchUrl.startsWith('http') && !course.launchUrl.includes('drive_lesson_') && !course.launchUrl.includes('drive.google.com/drive/folders/')) {
+        iframe.src = course.launchUrl;
+      } else {
+        showToast('Bài giảng này chưa có liên kết mở hợp lệ từ Apps Script/Drive.', 'error');
+        return;
+      }
+
+      document.getElementById('scorm-player-modal').classList.remove('hidden');
+    }
+
+     </script>
 </body>
 </html>
